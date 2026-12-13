@@ -356,6 +356,9 @@ void input_dispatch(InputState *in, bool field_visible, int layout_count) {
       }
 
       if (state == LIBINPUT_KEY_STATE_PRESSED) {
+        if (field_visible && in->cbs.on_key_activity) {
+          in->cbs.on_key_activity(in->cb_ctx, false);
+        }
         enum xkb_state_component changed = xkb_state_update_key(in->xkb_state, xkb_kc, XKB_KEY_DOWN);
         if (changed & XKB_STATE_LEDS) sync_keyboard_leds(in);
         handle_key_action(in, xkb_kc, false, field_visible, layout_count);
@@ -414,5 +417,8 @@ uint64_t input_next_repeat_ms(InputState *in) {
 void input_handle_repeat(InputState *in, uint64_t now, bool field_visible, int layout_count) {
   if (!in || !in->repeat_active || now < in->repeat_next_ms) return;
   in->repeat_next_ms = now + REPEAT_INTERVAL_MS;
+  if (field_visible && in->cbs.on_key_activity) {
+    in->cbs.on_key_activity(in->cb_ctx, true);
+  }
   handle_key_action(in, in->repeat_keycode, true, field_visible, layout_count);
 }
