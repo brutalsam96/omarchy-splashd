@@ -440,6 +440,10 @@ static void cb_key_activity(void *ctx, bool is_repeat) {
   sync_idle_ui(app, now);
 }
 
+static void cb_pointer_activity(void *ctx) {
+  touch_idle((App *)ctx);
+}
+
 static void cb_pointer_move(void *ctx, double dx, double dy) {
   App *app = ctx;
   if (app->ui.phase != PHASE_PASSWORD || app->drm.output_count <= 0) return;
@@ -805,6 +809,7 @@ int main(int argc, char **argv) {
     .on_touch_tap = cb_touch_tap,
     .on_power_button = cb_power_button,
     .on_key_activity = cb_key_activity,
+    .on_pointer_activity = cb_pointer_activity,
   };
   app.input = input_create(getenv("OMARCHY_SPLASH_XKBMODEL"),
                            getenv("OMARCHY_SPLASH_XKBLAYOUT"),

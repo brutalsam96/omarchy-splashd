@@ -159,6 +159,7 @@ typedef struct InputCallbacks {
   void (*on_touch_tap)(void *ctx, double norm_x, double norm_y);
   void (*on_power_button)(void *ctx);
   void (*on_key_activity)(void *ctx, bool is_repeat);
+  void (*on_pointer_activity)(void *ctx);
 } InputCallbacks;
 
 InputState *input_create(const char *model, const char *layout,

@@ -54,9 +54,11 @@ static void test_parse_cmdline(void) {
   /* Prefix must match a whole token */
   assert(idle_parse_cmdline("foo.omarchy.splash.timeout=60") == 0);
 
-  /* Huge numeric token in cmdline */
+  /* Huge numeric token in cmdline (including >64-byte zero-padded small values) */
   assert(idle_parse_cmdline("omarchy.splash.timeout=999999999999999999999999999999999999999999999999999999999999999999999") == IDLE_TIMEOUT_MAX_SEC);
   assert(idle_parse_cmdline("omarchy.splash.timeout=000000000000000000000000000000000000000000000000000000000000000000000") == 0);
+  assert(idle_parse_cmdline("omarchy.splash.timeout=00000000000000000000000000000000000000000000000000000000000000000060") == 60);
+  assert(idle_parse_cmdline("omarchy.splash.timeout=0000000000000000000000000000000000000000000000000000000000000000002m") == 120);
 }
 
 static void test_resolve_timeout(void) {

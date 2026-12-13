@@ -395,9 +395,13 @@ void input_dispatch(InputState *in, bool field_visible, int layout_count) {
       }
     } else if (type == LIBINPUT_EVENT_POINTER_BUTTON) {
       struct libinput_event_pointer *pev = libinput_event_get_pointer_event(ev);
-      if (libinput_event_pointer_get_button(pev) == BTN_LEFT &&
-          libinput_event_pointer_get_button_state(pev) == LIBINPUT_BUTTON_STATE_PRESSED) {
-        if (in->cbs.on_pointer_click) in->cbs.on_pointer_click(in->cb_ctx);
+      if (libinput_event_pointer_get_button_state(pev) == LIBINPUT_BUTTON_STATE_PRESSED) {
+        if (field_visible && in->cbs.on_pointer_activity) {
+          in->cbs.on_pointer_activity(in->cb_ctx);
+        }
+        if (libinput_event_pointer_get_button(pev) == BTN_LEFT && in->cbs.on_pointer_click) {
+          in->cbs.on_pointer_click(in->cb_ctx);
+        }
       }
     } else if (type == LIBINPUT_EVENT_TOUCH_DOWN) {
       struct libinput_event_touch *tev = libinput_event_get_touch_event(ev);

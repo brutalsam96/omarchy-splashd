@@ -13,10 +13,9 @@ static int clamp_timeout(int sec) {
   return sec;
 }
 
-int idle_parse_timeout_value(const char *val) {
-  if (!val || !*val) return 0;
+static int parse_timeout_slice(const char *val, size_t len) {
+  if (!val || len == 0) return 0;
 
-  size_t len = strlen(val);
   int mult = 1;
   if (val[len - 1] == 's') {
     len--;
@@ -49,6 +48,10 @@ int idle_parse_timeout_value(const char *val) {
   return clamp_timeout((int)secs);
 }
 
+int idle_parse_timeout_value(const char *val) {
+  return val ? parse_timeout_slice(val, strlen(val)) : 0;
+}
+
 int idle_parse_cmdline(const char *cmdline) {
   if (!cmdline) return 0;
 
@@ -70,26 +73,7 @@ int idle_parse_cmdline(const char *cmdline) {
     }
   }
 
-  if (!last_val) return 0;
-  char buf[64];
-  if (last_len >= sizeof(buf)) {
-    /* Only a huge all-digits (optional s/m) value can be valid; validate directly */
-    size_t check_len = last_len;
-    if (check_len > 0 && (last_val[check_len - 1] == 's' || last_val[check_len - 1] == 'm')) {
-      check_len--;
-    }
-    if (check_len == 0) return 0;
-    bool nonzero = false;
-    for (size_t i = 0; i < check_len; i++) {
-      if (!isdigit((unsigned char)last_val[i])) return 0;
-      if (last_val[i] != '0') nonzero = true;
-    }
-    return nonzero ? IDLE_TIMEOUT_MAX_SEC : 0;
-  }
-
-  memcpy(buf, last_val, last_len);
-  buf[last_len] = '\0';
-  return idle_parse_timeout_value(buf);
+  return last_val ? parse_timeout_slice(last_val, last_len) : 0;
 }
 
 int idle_resolve_timeout(const char *env_val, const char *cmdline_path) {
